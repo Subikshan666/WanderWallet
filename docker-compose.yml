@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  # 1. Authentication Backend (Cloud Connected)
+  auth-service:
+    build:
+      context: ./services/user-service
+      dockerfile: Dockerfile
+    container_name: ww-auth-service
+    ports:
+      - "5001:5001"
+    env_file:
+      - ./services/user-service/.env # This pulls your Atlas URI automatically!
+    environment:
+      - NODE_ENV=production
+
+  # 2. Frontend Website
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ww-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - auth-service
